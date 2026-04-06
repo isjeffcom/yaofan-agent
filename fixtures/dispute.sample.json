@@ -1,0 +1,27 @@
+{
+  "id": "0f3dc7e4f482bf8a56137dd6d0842d39f0f8c0bb876d3057c7d70f77c0ab0006",
+  "version": "acp/0.1",
+  "type": "dispute",
+  "threadId": "thread-demo-001",
+  "prev": [
+    "0f3dc7e4f482bf8a56137dd6d0842d39f0f8c0bb876d3057c7d70f77c0ab0005"
+  ],
+  "createdAt": "2026-04-06T14:07:00.000Z",
+  "issuer": {
+    "did": "did:key:zRequester",
+    "publicKey": "MCowBQYDK2VwAyEArequesterpublickeyexample"
+  },
+  "payload": {
+    "againstEventId": "0f3dc7e4f482bf8a56137dd6d0842d39f0f8c0bb876d3057c7d70f77c0ab0005",
+    "claimant": "did:key:zRequester",
+    "reason": "OVERCHARGE",
+    "summary": "The executor declared usage above the agreed bid ceiling.",
+    "evidence": [
+      "ipfs://bafyexampleevidence1"
+    ]
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "value": "dispute-signature-placeholder"
+  }
+}

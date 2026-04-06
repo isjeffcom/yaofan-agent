@@ -1,0 +1,37 @@
+{
+  "id": "0f3dc7e4f482bf8a56137dd6d0842d39f0f8c0bb876d3057c7d70f77c0ab0002",
+  "version": "acp/0.1",
+  "type": "bid",
+  "threadId": "thread-demo-001",
+  "prev": [
+    "0f3dc7e4f482bf8a56137dd6d0842d39f0f8c0bb876d3057c7d70f77c0ab0001"
+  ],
+  "createdAt": "2026-04-06T14:02:00.000Z",
+  "issuer": {
+    "did": "did:key:zExecutor",
+    "publicKey": "MCowBQYDK2VwAyEAexecutorpublickeyexample"
+  },
+  "payload": {
+    "requestId": "0f3dc7e4f482bf8a56137dd6d0842d39f0f8c0bb876d3057c7d70f77c0ab0001",
+    "executor": "did:key:zExecutor",
+    "quotedCost": {
+      "currency": "TOKENS",
+      "amount": 900000
+    },
+    "estimatedUsage": {
+      "inputTokens": 260000,
+      "outputTokens": 120000,
+      "totalTokens": 380000
+    },
+    "estimatedLatencyMs": 45000,
+    "executionModel": {
+      "provider": "anthropic",
+      "name": "claude-3-7-sonnet"
+    },
+    "strategy": "Use my own model allocation and keep the delta as profit if actual usage stays lower."
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "value": "bid-signature-placeholder"
+  }
+}

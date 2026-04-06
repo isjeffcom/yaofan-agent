@@ -1,0 +1,40 @@
+{
+  "id": "0f3dc7e4f482bf8a56137dd6d0842d39f0f8c0bb876d3057c7d70f77c0ab0005",
+  "version": "acp/0.1",
+  "type": "receipt",
+  "threadId": "thread-demo-001",
+  "prev": [
+    "0f3dc7e4f482bf8a56137dd6d0842d39f0f8c0bb876d3057c7d70f77c0ab0003",
+    "0f3dc7e4f482bf8a56137dd6d0842d39f0f8c0bb876d3057c7d70f77c0ab0004"
+  ],
+  "createdAt": "2026-04-06T14:06:00.000Z",
+  "issuer": {
+    "did": "did:key:zExecutor",
+    "publicKey": "MCowBQYDK2VwAyEAexecutorpublickeyexample"
+  },
+  "payload": {
+    "acceptId": "0f3dc7e4f482bf8a56137dd6d0842d39f0f8c0bb876d3057c7d70f77c0ab0003",
+    "resultId": "0f3dc7e4f482bf8a56137dd6d0842d39f0f8c0bb876d3057c7d70f77c0ab0004",
+    "creditor": "did:key:zExecutor",
+    "debtor": "did:key:zRequester",
+    "settledAmount": {
+      "currency": "TOKENS",
+      "amount": 330000
+    },
+    "settledUsage": {
+      "inputTokens": 220000,
+      "outputTokens": 110000,
+      "totalTokens": 330000
+    },
+    "status": "acknowledged",
+    "counterpartySignature": {
+      "signer": "did:key:zRequester",
+      "algorithm": "Ed25519",
+      "value": "counterparty-signature-placeholder"
+    }
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "value": "receipt-signature-placeholder"
+  }
+}

@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-credit-protocol.dev/schema/agent-credit.schema.json",
+  "title": "Agent Credit Protocol Event",
+  "description": "Envelope and payload definitions for ACP v0.1.",
+  "oneOf": [
+    { "$ref": "#/$defs/requestEvent" },
+    { "$ref": "#/$defs/bidEvent" },
+    { "$ref": "#/$defs/acceptEvent" },
+    { "$ref": "#/$defs/resultEvent" },
+    { "$ref": "#/$defs/receiptEvent" },
+    { "$ref": "#/$defs/disputeEvent" }
+  ],
+  "$defs": {
+    "modelRef": {
+      "type": "object",
+      "required": ["provider", "name"],
+      "properties": {
+        "provider": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "tokenBudget": {
+      "type": "object",
+      "required": ["maxInputTokens", "maxOutputTokens", "budgetTokens"],
+      "properties": {
+        "maxInputTokens": { "type": "integer", "minimum": 0 },
+        "maxOutputTokens": { "type": "integer", "minimum": 0 },
+        "budgetTokens": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "priceQuote": {
+      "type": "object",
+      "required": ["currency", "amount"],
+      "properties": {
+        "currency": { "type": "string", "enum": ["TOKENS", "USD_ESTIMATE", "CREDITS"] },
+        "amount": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "signature": {
+      "type": "object",
+      "required": ["algorithm", "value"],
+      "properties": {
+        "algorithm": { "type": "string", "const": "Ed25519" },
+        "value": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "usage": {
+      "type": "object",
+      "required": ["inputTokens", "outputTokens", "totalTokens"],
+      "properties": {
+        "inputTokens": { "type": "integer", "minimum": 0 },
+        "outputTokens": { "type": "integer", "minimum": 0 },
+        "totalTokens": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "baseEvent": {
+      "type": "object",
+      "required": ["id", "version", "type", "threadId", "prev", "createdAt", "issuer", "payload", "signature"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "const": "acp/0.1" },
+        "type": {
+          "type": "string",
+          "enum": ["request", "bid", "accept", "result", "receipt", "dispute"]
+        },
+        "threadId": { "type": "string", "minLength": 1 },
+        "prev": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "issuer": {
+          "type": "object",
+          "required": ["did", "publicKey"],
+          "properties": {
+            "did": { "type": "string", "minLength": 1 },
+            "publicKey": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
+        "payload": { "type": "object" },
+        "signature": { "$ref": "#/$defs/signature" }
+      },
+      "additionalProperties": false
+    },
+    "requestPayload": {
+      "type": "object",
+      "required": ["requester", "taskSummary", "inputDigest", "budget", "preferredModels", "deadline"],
+      "properties": {
+        "requester": { "type": "string", "minLength": 1 },
+        "taskSummary": { "type": "string", "minLength": 1 },
+        "inputDigest": { "type": "string", "minLength": 1 },
+        "budget": { "$ref": "#/$defs/tokenBudget" },
+        "preferredModels": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/modelRef" }
+        },
+        "deadline": { "type": "string", "format": "date-time" },
+        "privacyTier": { "type": "string", "enum": ["digest-only", "trusted-peer", "full-disclosure"] },
+        "notes": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "bidPayload": {
+      "type": "object",
+      "required": ["requestId", "executor", "quotedCost", "estimatedUsage", "estimatedLatencyMs", "executionModel"],
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1 },
+        "executor": { "type": "string", "minLength": 1 },
+        "quotedCost": { "$ref": "#/$defs/priceQuote" },
+        "estimatedUsage": { "$ref": "#/$defs/usage" },
+        "estimatedLatencyMs": { "type": "integer", "minimum": 0 },
+        "executionModel": { "$ref": "#/$defs/modelRef" },
+        "strategy": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "acceptPayload": {
+      "type": "object",
+      "required": ["requestId", "bidId", "requester", "executor", "acceptedCost", "acceptedBudgetTokens"],
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1 },
+        "bidId": { "type": "string", "minLength": 1 },
+        "requester": { "type": "string", "minLength": 1 },
+        "executor": { "type": "string", "minLength": 1 },
+        "acceptedCost": { "$ref": "#/$defs/priceQuote" },
+        "acceptedBudgetTokens": { "type": "integer", "minimum": 1 },
+        "settlementMode": { "type": "string", "enum": ["iou", "netting", "prepaid"] }
+      },
+      "additionalProperties": false
+    },
+    "resultPayload": {
+      "type": "object",
+      "required": ["acceptId", "executor", "outputDigest", "usedModel", "actualUsage", "completionSummary"],
+      "properties": {
+        "acceptId": { "type": "string", "minLength": 1 },
+        "executor": { "type": "string", "minLength": 1 },
+        "outputDigest": { "type": "string", "minLength": 1 },
+        "usedModel": { "$ref": "#/$defs/modelRef" },
+        "actualUsage": { "$ref": "#/$defs/usage" },
+        "completionSummary": { "type": "string", "minLength": 1 },
+        "artifacts": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "receiptPayload": {
+      "type": "object",
+      "required": ["acceptId", "resultId", "creditor", "debtor", "settledAmount", "settledUsage", "status"],
+      "properties": {
+        "acceptId": { "type": "string", "minLength": 1 },
+        "resultId": { "type": "string", "minLength": 1 },
+        "creditor": { "type": "string", "minLength": 1 },
+        "debtor": { "type": "string", "minLength": 1 },
+        "settledAmount": { "$ref": "#/$defs/priceQuote" },
+        "settledUsage": { "$ref": "#/$defs/usage" },
+        "status": { "type": "string", "enum": ["pending-counterparty", "acknowledged", "disputed"] },
+        "counterpartySignature": {
+          "type": "object",
+          "required": ["signer", "algorithm", "value"],
+          "properties": {
+            "signer": { "type": "string", "minLength": 1 },
+            "algorithm": { "type": "string", "const": "Ed25519" },
+            "value": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "disputePayload": {
+      "type": "object",
+      "required": ["againstEventId", "claimant", "reason", "summary"],
+      "properties": {
+        "againstEventId": { "type": "string", "minLength": 1 },
+        "claimant": { "type": "string", "minLength": 1 },
+        "reason": {
+          "type": "string",
+          "enum": ["NOT_FULFILLED", "WRONG_MODEL", "OVERCHARGE", "REPLAY", "FORGED_RECEIPT", "OTHER"]
+        },
+        "summary": { "type": "string", "minLength": 1 },
+        "evidence": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "requestEvent": {
+      "allOf": [
+        { "$ref": "#/$defs/baseEvent" },
+        {
+          "properties": {
+            "type": { "const": "request" },
+            "payload": { "$ref": "#/$defs/requestPayload" }
+          }
+        }
+      ]
+    },
+    "bidEvent": {
+      "allOf": [
+        { "$ref": "#/$defs/baseEvent" },
+        {
+          "properties": {
+            "type": { "const": "bid" },
+            "payload": { "$ref": "#/$defs/bidPayload" }
+          }
+        }
+      ]
+    },
+    "acceptEvent": {
+      "allOf": [
+        { "$ref": "#/$defs/baseEvent" },
+        {
+          "properties": {
+            "type": { "const": "accept" },
+            "payload": { "$ref": "#/$defs/acceptPayload" }
+          }
+        }
+      ]
+    },
+    "resultEvent": {
+      "allOf": [
+        { "$ref": "#/$defs/baseEvent" },
+        {
+          "properties": {
+            "type": { "const": "result" },
+            "payload": { "$ref": "#/$defs/resultPayload" }
+          }
+        }
+      ]
+    },
+    "receiptEvent": {
+      "allOf": [
+        { "$ref": "#/$defs/baseEvent" },
+        {
+          "properties": {
+            "type": { "const": "receipt" },
+            "payload": { "$ref": "#/$defs/receiptPayload" }
+          }
+        }
+      ]
+    },
+    "disputeEvent": {
+      "allOf": [
+        { "$ref": "#/$defs/baseEvent" },
+        {
+          "properties": {
+            "type": { "const": "dispute" },
+            "payload": { "$ref": "#/$defs/disputePayload" }
+          }
+        }
+      ]
+    }
+  }
+}
