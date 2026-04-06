@@ -1,6 +1,6 @@
 # Ledger Model
 
-ACP v0.1 uses an append-only signed event log. It does not store one global mutable balance. Instead, it records evidence and derives bilateral obligations by replaying events.
+AYP v0.1 uses an append-only signed event log. It does not store one global mutable balance. Instead, it records evidence and derives bilateral obligations by replaying events.
 
 ## Why Event Sourcing
 
@@ -45,7 +45,7 @@ Preserves a challenge without deleting prior history.
 
 ## Derived Balances
 
-ACP computes balances by scanning receipts:
+Implementations compute balances by scanning receipts:
 
 - if local DID is the `creditor`, add `settledAmount.amount`,
 - if local DID is the `debtor`, subtract `settledAmount.amount`.
@@ -64,7 +64,7 @@ This is intentionally bilateral and local. There is no protocol guarantee that a
 The reference broker stores:
 
 - `identity.json`: local signing material
-- `ledger.json`: array of ACP events
+- `ledger.json`: array of AYP events
 
 That storage is only a v1 convenience layer. A future implementation could use SQLite, CRDT-backed replication, or content-addressed storage without changing the event model.
 

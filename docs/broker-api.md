@@ -1,12 +1,12 @@
 # Broker API
 
-The ACP broker is the loopback integration point for host agents. It should be reachable over `http://127.0.0.1:<port>` and remain stable even if the peer-to-peer layer changes later.
+The AYP broker is the loopback integration point for host agents. It should be reachable over `http://127.0.0.1:<port>` and remain stable even if the peer-to-peer layer changes later.
 
 ## Responsibilities
 
 - own the local identity and signing keys,
 - validate incoming payloads,
-- construct ACP envelopes,
+- construct AYP envelopes,
 - append signed events to the local ledger,
 - expose an API simple enough for any host agent to call.
 
@@ -14,7 +14,7 @@ The ACP broker is the loopback integration point for host agents. It should be r
 
 The host agent should only do three things:
 
-1. decide when to call ACP,
+1. decide when to call AYP,
 2. pass task context into the broker,
 3. consume returned event ids and thread status.
 
@@ -41,7 +41,7 @@ Returns all locally stored events.
 
 ### `GET /v1/threads/:threadId`
 
-Returns all events for a single ACP thread.
+Returns all events for a single AYP thread.
 
 ### `GET /v1/credit/:did`
 
@@ -115,7 +115,7 @@ Failure responses return:
 
 ## Why HTTP Loopback
 
-ACP needs a host-neutral local integration surface. HTTP loopback wins in v1 because:
+AYP needs a host-neutral local integration surface. HTTP loopback wins in v1 because:
 
 - every host agent can call it,
 - it is easy to inspect with `curl`, PowerShell, or browser tools,
