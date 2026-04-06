@@ -210,11 +210,13 @@ const server = http.createServer(async (request, response) => {
     const url = new URL(request.url, `http://${request.headers.host}`);
 
     if (request.method === "GET" && url.pathname === "/health") {
+      const credit = ledger.getCreditProfileForDid(identity.did);
       return sendJson(response, 200, {
         ok: true,
         version: "acp/0.1",
         did: identity.did,
-        balance: ledger.getBalanceForDid(identity.did)
+        balance: ledger.getBalanceForDid(identity.did),
+        credit
       });
     }
 
@@ -232,6 +234,14 @@ const server = http.createServer(async (request, response) => {
       return sendJson(response, 200, {
         ok: true,
         events: ledger.getAll()
+      });
+    }
+
+    if (request.method === "GET" && url.pathname.startsWith("/v1/credit/")) {
+      const did = decodeURIComponent(url.pathname.replace("/v1/credit/", ""));
+      return sendJson(response, 200, {
+        ok: true,
+        credit: ledger.getCreditProfileForDid(did)
       });
     }
 

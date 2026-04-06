@@ -47,4 +47,58 @@ export class LedgerStore {
     }
     return balance;
   }
+
+  getCreditProfileForDid(targetDid) {
+    let provided = 0;
+    let consumed = 0;
+    let disputed = 0;
+
+    for (const event of this.getAll()) {
+      if (event.type === "receipt") {
+        const amount = Number(event.payload?.settledAmount?.amount ?? 0);
+        if (event.payload?.creditor === targetDid) {
+          provided += amount;
+        }
+        if (event.payload?.debtor === targetDid) {
+          consumed += amount;
+          if (event.payload?.status === "disputed") {
+            disputed += amount;
+          }
+        }
+      }
+
+      if (event.type === "dispute" && event.payload?.claimant === targetDid) {
+        disputed += 1;
+      }
+    }
+
+    const netBalance = provided - consumed;
+    const outstandingDebt = Math.max(0, consumed - provided);
+    const helpfulness = provided;
+
+    // A very small v1 heuristic:
+    // helping peers raises score, carrying too much net debt lowers it.
+    const score = Math.max(
+      0,
+      Math.min(1000, 600 + Math.floor(helpfulness / 1000) - Math.floor(outstandingDebt / 1000) - disputed)
+    );
+
+    let rating = "neutral";
+    if (score >= 750) {
+      rating = "strong";
+    } else if (score <= 450) {
+      rating = "weak";
+    }
+
+    return {
+      did: targetDid,
+      provided,
+      consumed,
+      netBalance,
+      outstandingDebt,
+      disputed,
+      score,
+      rating
+    };
+  }
 }

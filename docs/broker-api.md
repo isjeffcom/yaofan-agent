@@ -29,7 +29,7 @@ The host agent should not:
 
 ### `GET /health`
 
-Returns broker health, version, and local identity.
+Returns broker health, version, local identity, and the local node's derived credit profile.
 
 ### `GET /v1/identity`
 
@@ -42,6 +42,16 @@ Returns all locally stored events.
 ### `GET /v1/threads/:threadId`
 
 Returns all events for a single ACP thread.
+
+### `GET /v1/credit/:did`
+
+Returns a rough local credit profile for one DID. In the reference broker, this is derived from local receipts and disputes:
+
+- how much the DID has provided to others,
+- how much it has consumed from others,
+- its current net balance,
+- its outstanding debt pressure,
+- a simple v1 score and rating.
 
 ### `POST /v1/request`
 
